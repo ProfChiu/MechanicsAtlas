@@ -34,7 +34,7 @@ h1,h2,h3{font-family:"Fredoka","Nunito",sans-serif;font-weight:600}
 #title .row svg{width:150px;height:auto;animation:crawl 2.2s ease-in-out infinite}
 #title .row svg:last-child{animation-delay:-1.1s}
 @keyframes crawl{0%,100%{transform:translateX(-10px) scaleX(1)}50%{transform:translateX(10px) scaleX(1.05)}}
-#title .tdie{width:96px;animation:tumble 1.8s ease-in-out infinite}
+#title .tdie{width:96px;height:96px;flex:none;animation:tumble 1.8s ease-in-out infinite}
 @keyframes tumble{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(12deg) translateY(-20px)}}
 #title .press{color:var(--muted);font-size:22px;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.35}}
@@ -290,7 +290,7 @@ function rollUI(name,color,r,instant){
   const d=$('die');d.innerHTML=pips(r);$('who').innerHTML=`<span style="color:${color}">${name}</span> rolls ${r}`;
   if(!instant){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
 }
-function tally(ver,a,b,note){
+function tally(ver,note,a,b){
   $('tally').innerHTML=`<div class="ver">${ver}</div><div class="t">${note}</div>
     <div class="row"><span style="color:var(--ada)">Ada</span><span>${a}</span></div>
     <div class="row"><span style="color:var(--bo)">Bo</span><span>${b}</span></div>`;
