@@ -1,5 +1,12 @@
 # Mechanics Atlas — progress log
 
+## 2026-12-12 (Phase 8: third wave planned, Roll & Move built)
+- Accomplished: Added 22 new entries from a gap review (third wave in `mechanics.js`), each with hook, watchFor, examples and a `brief`. Built Roll & Move (16 steps, ~5 min) and wired it in. Atlas now 45 built, 21 coming soon, ~192 min.
+- Planned: Betting on Outcomes, Chit-Pull Activation, Deck Construction, Mancala & Sowing, Polyomino Packing, Area Movement, Enclosure, Role Selection, Programmed Actions, Rondel, Shares & Stock Holding, Upkeep & Decay, Conveyor Market, Limited Communication, Semi-Cooperative Play, Clue Giving & Association, Time Track, Intransitive Balance, Solo Play & Automa, Campaign & Legacy, Real-Time Play.
+- Decisions: Snail Sprint (20 spaces; dew at 4 and 11 = +3, mud at 8, 15, 18 = −3; rolls 6 6 5 5 1 5 6 1). Version A, one snail each: Bo wins with 0 decisions. Version B, same rolls, two snails each: Ada spends the 1 on the back snail to dodge the mud, then rolls 6 to finish; Ada wins. Bo moves one snail in both versions so only Ada's choices change. Ends with four ways designers add a decision to a roll.
+- Checks: stepped all beats forward and back, and loaded the hub and player, with no script errors. The Playwright checker could not run in this session (no Chromium available), so the contact sheet still needs a look.
+- Next: build the next third-wave entries (suggested order: Role Selection, Programmed Actions, Rondel, Betting on Outcomes, Limited Communication), then Phase 5 links.
+
 ## 2026-11-02 (Phase 4: all 44 mechanics built)
 - Accomplished: Built Resource Conversion, Voting and Simultaneous Action Selection in the new style Wan asked for: several opening steps on the game's background and winning condition, then each decision shown with options and a "Think:" line. Atlas now 44 of 44 built, ~187 min. All pass the checker.
 - Decisions: Carpenter's Yard (6 turns; chain Saw 2:1 → Craft 2:1 = 6 pts; Sell 2 wood → 1 pt): chain-then-shortcut scores 7 vs 5; a 1:1 market boom flips the best route (10 vs 8). Village council (5 members, first to 12 coins, 3 of 5 to pass): a self-serving bill fails, a shared bill passes, the leader cannot buy a vote, a coalition taxes the leaders, a secret ballot hides a broken promise. Harbour fishing (Reef 8 / Bay 5 / Shallows 2, shared grounds split): Ada wins 15–11–8 by predicting the others, with a payoff matrix for the last decision.

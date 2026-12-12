@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<title>Roll &amp; Move</title>
+<style>
+:root{--bg:#0f2119;--panel:#1b3428;--panel2:#234333;--line:#33573f;--ink:#f2f7ef;--muted:#a8c3b0;
+  --ada:#ff7a59;--ada2:#ffb199;--bo:#3dd6c4;--bo2:#9debe1;--dew:#6cc7ff;--mud:#a0703f;--gold:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);
+  font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(circle at 30% 10%,#1f4532 0%,#0f2119 62%) fixed}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;cursor:pointer;user-select:none}
+#stage.instant,#stage.instant *{transition:none!important;animation:none!important}
+h1,h2,h3{font-family:"Fredoka","Nunito",sans-serif;font-weight:600}
+
+#header{position:absolute;left:40px;right:40px;top:22px;z-index:10}
+#header h1{margin:0;font-size:38px;letter-spacing:.3px}
+#header p{margin:6px 0 0;font-size:21px;color:var(--muted);max-width:1180px;line-height:1.3}
+.anim{animation:fadeUp .55s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.panel{position:absolute;opacity:0;pointer-events:none;transition:opacity .5s}
+.panel.on{opacity:1}
+
+/* title */
+#title{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#title .big{font-family:"Fredoka",sans-serif;font-weight:700;font-size:130px;line-height:1;margin:0;
+  background:linear-gradient(90deg,var(--ada),var(--gold),var(--bo));-webkit-background-clip:text;background-clip:text;color:transparent}
+#title h2{margin:0;font-size:36px}
+#title .row{display:flex;gap:46px;align-items:flex-end;margin:24px 0 10px}
+#title .row svg{width:150px;height:auto;animation:crawl 2.2s ease-in-out infinite}
+#title .row svg:last-child{animation-delay:-1.1s}
+@keyframes crawl{0%,100%{transform:translateX(-10px) scaleX(1)}50%{transform:translateX(10px) scaleX(1.05)}}
+#title .tdie{width:96px;animation:tumble 1.8s ease-in-out infinite}
+@keyframes tumble{0%,100%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(12deg) translateY(-20px)}}
+#title .press{color:var(--muted);font-size:22px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* die */
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);aspect-ratio:1;border-radius:18%;padding:13%;background:#fbf7ec;
+  box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 4px 10px rgba(0,0,0,.35)}
+.pip{width:74%;height:74%;border-radius:50%;background:#1d2a22;place-self:center}
+
+/* track */
+#track{position:absolute;left:0;top:0;width:1280px;height:720px;opacity:0;transition:opacity .6s}
+#track.on{opacity:1}
+.sq{position:absolute;top:300px;width:54px;height:64px;border-radius:10px;background:var(--panel2);border:2px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.sq .n{font-size:18px;font-weight:800;color:var(--muted);line-height:1}
+.sq .fx{font-size:20px;font-weight:900;line-height:1.1}
+.sq.dew{background:#18405a;border-color:var(--dew)}.sq.dew .fx{color:var(--dew)}
+.sq.mud{background:#3d2a17;border-color:var(--mud)}.sq.mud .fx{color:#e0a96d}
+.sq.start{background:#26402f}.sq.fin{background:#4a3d13;border-color:var(--gold)}.sq.fin .n{color:var(--gold)}
+.sq.flash{animation:flash .9s ease}
+@keyframes flash{0%,100%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}40%{box-shadow:0 0 26px 6px var(--gold)}}
+
+/* snails */
+.snail{position:absolute;width:50px;height:40px;z-index:5;opacity:0;
+  transition:left .6s cubic-bezier(.45,.05,.35,1),opacity .4s,transform .4s}
+.snail.on{opacity:1}
+.snail svg{width:100%;height:100%;overflow:visible}
+.snail.win{transform:scale(1.25);filter:drop-shadow(0 0 10px var(--gold))}
+.snail.slip{animation:slip .5s ease}
+@keyframes slip{30%{transform:rotate(-12deg)}70%{transform:rotate(8deg)}}
+
+/* legend */
+#legend{left:40px;right:40px;top:400px;display:flex;justify-content:center;gap:28px}
+#legend .k{display:flex;align-items:center;gap:14px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 22px;font-size:22px}
+#legend .sw{width:46px;height:52px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
+
+/* lower panels */
+#rollbox{left:40px;top:466px;width:290px;height:224px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+#rollbox .top{display:flex;gap:16px;align-items:center}
+#rollbox .die{width:84px;transition:transform .4s}
+#rollbox .die.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:rotate(-40deg) scale(.6)}100%{transform:none}}
+#rollbox .who{font-size:24px;font-weight:800}
+#rollbox .log{margin-top:12px;font-size:20px;line-height:1.35;color:var(--muted)}
+#rollbox .log b{color:var(--ink)}
+
+#think{left:346px;top:466px;width:620px;height:224px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+#think h3{margin:0 0 8px;font-size:24px}
+.opt{display:flex;align-items:center;gap:12px;font-size:20px;padding:5px 12px;border-radius:12px;margin-bottom:6px;
+  background:var(--panel2);border:2px solid transparent;transition:opacity .4s,border-color .4s,background .4s}
+.opt .dot{width:16px;height:16px;border-radius:50%;flex:none}
+.opt.pick{border-color:var(--gold);background:#2f4a2c}
+.opt.drop{opacity:.42}
+.opt .res{margin-left:auto;font-weight:800}
+.thinkline{font-size:20px;color:var(--gold);line-height:1.3;margin-top:6px}
+.nochoice{font-size:23px;color:var(--muted);line-height:1.4;margin-top:4px}
+
+#tally{left:982px;top:466px;width:258px;height:224px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 20px}
+#tally .ver{font-size:22px;font-weight:800;color:var(--gold);margin-bottom:8px}
+#tally .t{font-size:21px;color:var(--muted);margin-bottom:8px}
+#tally .row{display:flex;justify-content:space-between;font-size:24px;font-weight:800;margin:6px 0}
+#tally .row span:last-child{font-size:30px}
+
+/* insight: the dice already knew */
+#knew{left:40px;right:40px;top:470px;height:210px;background:var(--panel);border:2px solid var(--gold);border-radius:20px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#knew .dice{display:flex;gap:12px}
+#knew .dice .d{display:flex;flex-direction:column;align-items:center;gap:4px}
+#knew .dice .die{width:62px}
+#knew .dice small{font-size:18px;font-weight:800}
+#knew .msg{font-size:24px;text-align:center;max-width:1050px;line-height:1.35}
+#knew .msg b{color:var(--gold)}
+
+/* compare */
+#compare{left:40px;right:40px;top:150px;bottom:44px;display:grid;grid-template-columns:1fr 1fr;gap:28px;z-index:12;
+  background:rgba(12,26,19,.94);border-radius:22px;padding:28px}
+#compare .col{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px 26px}
+#compare .col.b{border-color:var(--gold)}
+#compare h3{margin:0 0 6px;font-size:30px}
+#compare .sub{font-size:20px;color:var(--muted);margin-bottom:16px}
+#compare .stat{display:flex;justify-content:space-between;align-items:baseline;font-size:23px;padding:9px 0;border-bottom:1px solid var(--line)}
+#compare .stat b{font-size:28px}
+#compare .big{font-family:"Fredoka",sans-serif;font-size:76px;font-weight:700;text-align:center;margin:14px 0 0;line-height:1}
+#compare .bigl{text-align:center;font-size:21px;color:var(--muted)}
+#compare .col.a .big{color:var(--muted)}#compare .col.b .big{color:var(--gold)}
+
+/* fixes */
+#fixes{left:40px;right:40px;top:150px;bottom:44px;z-index:12;background:rgba(12,26,19,.94);border-radius:22px;padding:26px 30px;
+  display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:20px}
+#fixes .f{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px 22px;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+#fixes.on .f{opacity:1;transform:none}
+#fixes h3{margin:0 0 8px;font-size:26px;color:var(--gold)}
+#fixes p{margin:0;font-size:21px;line-height:1.35}
+#fixes .ex{display:block;margin-top:8px;font-size:19px;color:var(--muted)}
+
+/* end */
+#end{inset:0;background:rgba(8,18,13,.86);display:flex;align-items:center;justify-content:center;z-index:20}
+#end .card{background:#1b3428;border:2px solid #3f6b4e;border-radius:24px;padding:34px 48px;width:960px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#end h2{margin:0 0 14px;font-size:40px}
+#end li{font-size:23px;margin:12px 0;line-height:1.38}
+#end b{color:var(--gold)}
+#end .see{margin-top:18px;font-size:20px;color:var(--muted)}
+
+#dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:30}
+#dots i{width:9px;height:9px;border-radius:50%;background:#2f4b3b;transition:background .3s,transform .3s}
+#dots i.on{background:var(--gold);transform:scale(1.4)}
+#hint{position:absolute;bottom:8px;left:20px;font-size:13px;color:#5f8169;z-index:30}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="header"><h1></h1><p></p></div>
+
+  <div id="title" class="panel">
+    <div class="big">Roll &amp; Move</div>
+    <h2>The oldest loop on the board</h2>
+    <div class="row" id="titleRow"></div>
+    <div class="press">Press SPACE to roll on</div>
+  </div>
+
+  <div id="track"></div>
+
+  <div id="legend" class="panel">
+    <div class="k"><div class="sw" style="background:#18405a;border:2px solid var(--dew);color:var(--dew)">+3</div>Dew drop: slide ahead 3</div>
+    <div class="k"><div class="sw" style="background:#3d2a17;border:2px solid var(--mud);color:#e0a96d">−3</div>Mud: slip back 3</div>
+    <div class="k"><div class="sw" style="background:#4a3d13;border:2px solid var(--gold);color:var(--gold)">20</div>First snail to 20 wins</div>
+  </div>
+
+  <div id="rollbox" class="panel">
+    <div class="top"><div class="die" id="die"></div><div class="who" id="who"></div></div>
+    <div class="log" id="log"></div>
+  </div>
+  <div id="think" class="panel"></div>
+  <div id="tally" class="panel"></div>
+
+  <div id="knew" class="panel">
+    <div class="dice" id="knewDice"></div>
+    <div class="msg">Every move was decided by these eight rolls. Write them down before the game starts and you already know that <b>Bo wins</b>. Nobody made a single decision.</div>
+  </div>
+
+  <div id="compare" class="panel">
+    <div class="col a">
+      <h3>Version A: roll and move</h3>
+      <div class="sub">One snail each. The die decides everything.</div>
+      <div class="stat"><span>Winner</span><b style="color:var(--bo)">Bo</b></div>
+      <div class="stat"><span>Ada's decisions</span><b>0</b></div>
+      <div class="stat"><span>Could Ada have won?</span><b>No</b></div>
+      <div class="big">0</div><div class="bigl">decisions per turn</div>
+    </div>
+    <div class="col b">
+      <h3>Version B: roll, then choose</h3>
+      <div class="sub">Two snails each. The die sets the distance, you pick the snail.</div>
+      <div class="stat"><span>Winner</span><b style="color:var(--ada)">Ada</b></div>
+      <div class="stat"><span>Ada's decisions</span><b>4</b></div>
+      <div class="stat"><span>Same rolls?</span><b>Yes</b></div>
+      <div class="big">1</div><div class="bigl">decision per turn</div>
+    </div>
+  </div>
+
+  <div id="fixes" class="panel">
+    <div class="f"><h3>Choose which piece</h3><p>Several pieces per player, so every roll becomes a choice.</p><span class="ex">Backgammon, Ludo</span></div>
+    <div class="f" style="transition-delay:.12s"><h3>Roll more, use some</h3><p>Roll two dice and pick one, or split them between pieces.</p><span class="ex">Backgammon splits the two dice</span></div>
+    <div class="f" style="transition-delay:.24s"><h3>Choose whether to go</h3><p>Let players stop, bank, or roll again.</p><span class="ex">Push Your Luck games</span></div>
+    <div class="f" style="transition-delay:.36s"><h3>Make the space a choice</h3><p>Landing offers a decision: buy, trade or pass.</p><span class="ex">Monopoly's property decisions</span></div>
+  </div>
+
+  <div id="end" class="panel"><div class="card">
+    <h2>What designers take from this</h2>
+    <ul>
+      <li>Pure roll and move gives players <b>zero decisions</b>. The dice play the game while the players watch.</li>
+      <li>The fix is small: one real choice per roll, like <b>which piece to move</b>, turns the same luck into a game of skill and luck.</li>
+      <li>Count the decisions per turn. If the answer is <b>0</b>, add one before adding anything else.</li>
+    </ul>
+    <div class="see">You'll see this in: Snakes and Ladders, Monopoly, Backgammon, Ludo.</div>
+  </div></div>
+
+  <div id="dots"></div>
+  <div id="hint">SPACE / click ▸ next &nbsp;·&nbsp; ← back &nbsp;·&nbsp; R restart</div>
+</div>
+
+<script>
+const S=document.getElementById('stage'),$=id=>document.getElementById(id);
+const PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+const pips=v=>PIPS[v].map(p=>`<span class="pip" style="grid-area:${Math.ceil(p/3)}/${(p-1)%3+1}"></span>`).join('');
+const dieHTML=(v,cls='')=>`<div class="die ${cls}">${pips(v)}</div>`;
+const snailSVG=(body,shell)=>`<svg viewBox="0 0 60 46"><path d="M4 40 Q2 30 10 30 L44 30 Q56 30 56 38 Q56 44 48 44 L10 44 Q4 44 4 40Z" fill="${body}" opacity=".85"/>
+  <line x1="50" y1="31" x2="54" y2="18" stroke="${body}" stroke-width="3" stroke-linecap="round"/><circle cx="54.5" cy="17" r="3" fill="${body}"/>
+  <line x1="45" y1="31" x2="46" y2="19" stroke="${body}" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="18" r="3" fill="${body}"/>
+  <circle cx="26" cy="22" r="17" fill="${shell}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+  <path d="M26 22 m0 0 a3 3 0 1 1 3 3 a7 7 0 1 1 -7 -9 a11 11 0 1 1 13 14" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+
+/* ---------- game data (worked out in advance so both versions use the same rolls) ---------- */
+const DEW=[4,11],MUD=[8,15,18],FIN=20;
+const ROLLS=[6,6,5,5,1,5,6,1];   // Ada, Bo, Ada, Bo, ...
+const sqX=n=>42+n*57;
+const snX=n=>sqX(n)+2;
+const LANES={a1:250,a2:204,b1:372,b2:418};
+const COLORS={a1:['#ff7a59','#ffb199'],a2:['#ffb199','#ffd9cc'],b1:['#3dd6c4','#9debe1'],b2:['#9debe1','#d4f7f2']};
+
+/* ---------- build the board ---------- */
+const T=$('track');
+for(let n=0;n<=FIN;n++){
+  const d=document.createElement('div');
+  d.className='sq'+(DEW.includes(n)?' dew':'')+(MUD.includes(n)?' mud':'')+(n===0?' start':'')+(n===FIN?' fin':'');
+  d.id='sq'+n;d.style.left=sqX(n)+'px';
+  d.innerHTML=`<span class="n">${n}</span>`+(DEW.includes(n)?'<span class="fx">+3</span>':MUD.includes(n)?'<span class="fx">−3</span>':'');
+  T.appendChild(d);
+}
+const snails={};
+for(const k of Object.keys(LANES)){
+  const s=document.createElement('div');s.className='snail';s.style.top=LANES[k]+'px';
+  s.innerHTML=snailSVG(COLORS[k][0],COLORS[k][1]);T.appendChild(s);snails[k]=s;
+}
+$('titleRow').innerHTML=snailSVG('#ff7a59','#ffb199')+dieHTML(5,'tdie')+snailSVG('#3dd6c4','#9debe1');
+$('knewDice').innerHTML=ROLLS.map((r,i)=>`<div class="d">${dieHTML(r)}<small style="color:${i%2?'var(--bo)':'var(--ada)'}">${i%2?'Bo':'Ada'}</small></div>`).join('');
+
+/* ---------- state + helpers ---------- */
+let cur=0,token=0,pos={},timers=[];
+function later(ms,fn,instant){if(instant){fn(true);return}const my=token;timers.push(setTimeout(()=>{if(my===token)fn(false)},ms))}
+function setHeader(t,s){const h=$('header');h.querySelector('h1').textContent=t;h.querySelector('p').textContent=s||'';
+  h.classList.remove('anim');void h.offsetWidth;h.classList.add('anim')}
+function place(k,n){pos[k]=n;snails[k].style.left=snX(n)+'px'}
+function showSnail(k,n){place(k,n);snails[k].classList.add('on')}
+function land(n){
+  if(n>=FIN)return{land:FIN,end:FIN,fx:''};
+  if(DEW.includes(n))return{land:n,end:n+3,fx:'dew'};
+  if(MUD.includes(n))return{land:n,end:n-3,fx:'mud'};
+  return{land:n,end:n,fx:''};
+}
+function describe(name,from,r){
+  const L=land(from+r);
+  let t=`<b>${name}</b> ${from} → ${L.land}`;
+  if(L.fx==='dew')t+=`, dew → <b>${L.end}</b>`;
+  if(L.fx==='mud')t+=`, mud → <b>${L.end}</b>`;
+  if(L.end>=FIN)t+=` <b style="color:var(--gold)">finish</b>`;
+  return t;
+}
+/* move snail k by roll r, starting at time t0 (ms). Returns ms when finished. */
+function move(k,r,t0,instant){
+  const L=land(pos[k]+r),s=snails[k];pos[k]=L.end;
+  if(instant){s.style.left=snX(L.end)+'px';return t0}
+  later(t0,()=>{s.style.left=snX(L.land)+'px'},false);
+  if(L.fx){
+    later(t0+650,()=>{const q=$('sq'+L.land);q.classList.remove('flash');void q.offsetWidth;q.classList.add('flash');
+      if(L.fx==='mud'){s.classList.remove('slip');void s.offsetWidth;s.classList.add('slip')}
+      s.style.left=snX(L.end)+'px'},false);
+    return t0+1250;
+  }
+  return t0+650;
+}
+function rollUI(name,color,r,instant){
+  const d=$('die');d.innerHTML=pips(r);$('who').innerHTML=`<span style="color:${color}">${name}</span> rolls ${r}`;
+  if(!instant){d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop')}
+}
+function tally(ver,a,b,note){
+  $('tally').innerHTML=`<div class="ver">${ver}</div><div class="t">${note}</div>
+    <div class="row"><span style="color:var(--ada)">Ada</span><span>${a}</span></div>
+    <div class="row"><span style="color:var(--bo)">Bo</span><span>${b}</span></div>`;
+}
+function noChoice(){
+  $('think').innerHTML=`<h3>Choices this turn</h3><div class="nochoice">None. Roll the die, move that many spaces, do what the space says. The die decides.</div>`;
+}
+function options(rows,pick,thinkText,instant){
+  $('think').innerHTML=`<h3>Ada's choice</h3>`+rows.map((r,i)=>
+    `<div class="opt" id="opt${i}"><span class="dot" style="background:${r.c}"></span>${r.label}<span class="res">${r.res}</span></div>`).join('')+
+    `<div class="thinkline" id="thinkLine" style="opacity:0;transition:opacity .5s">Think: ${thinkText}</div>`;
+  later(900,()=>{rows.forEach((r,i)=>$('opt'+i).classList.add(i===pick?'pick':'drop'));$('thinkLine').style.opacity=1},instant);
+}
+
+/* turn helpers: Version A (one snail each) */
+function turnA(ai,instant){            // ai = index of Ada's roll in ROLLS
+  const ra=ROLLS[ai],rb=ROLLS[ai+1];
+  const logA=describe('Ada',pos.a1,ra),logB=describe('Bo',pos.b1,rb);
+  rollUI('Ada','var(--ada)',ra,instant);$('log').innerHTML=logA;noChoice();
+  const t=move('a1',ra,300,instant);
+  later(t+250,(i)=>{rollUI('Bo','var(--bo)',rb,i);$('log').innerHTML=logA+'<br>'+logB},instant);
+  const t2=move('b1',rb,t+400,instant);
+  return t2;
+}
+
+function reset(){
+  token++;timers.forEach(clearTimeout);timers=[];
+  ['title','legend','rollbox','think','tally','knew','compare','fixes','end'].forEach(id=>$(id).classList.remove('on'));
+  T.classList.remove('on');
+  Object.values(snails).forEach(s=>{s.classList.remove('on','win','slip');s.style.left=snX(0)+'px'});
+  pos={a1:0,a2:0,b1:0,b2:0};
+  setHeader('','');
+}
+
+const steps=[
+ /* 0 */ ()=>{$('title').classList.add('on')},
+ /* 1 */ ()=>{$('title').classList.remove('on');T.classList.add('on');$('legend').classList.add('on');
+   setHeader('Meet Snail Sprint','A race along 20 spaces. Dew drops push you ahead, mud pulls you back. The first snail to reach space 20 wins.')},
+ /* 2 */ ()=>{$('legend').classList.remove('on');showSnail('a1',0);showSnail('b1',0);
+   ['rollbox','think','tally'].forEach(id=>$(id).classList.add('on'));
+   $('who').textContent='Ada goes first';$('die').innerHTML=pips(1);$('log').innerHTML='Ada and Bo take turns.';
+   noChoice();
+   tally('Version A','Decisions so far','0','0');
+   setHeader('Version A: pure roll and move','One snail each. On your turn, roll one die, move that many spaces, and obey the space you land on.')},
+ /* 3 */ (i)=>{turnA(0,i);
+   setHeader('Round 1: both roll a 6','Ada and Bo move to space 6. Neither player had anything to decide.')},
+ /* 4 */ (i)=>{turnA(2,i);
+   setHeader('Round 2: both roll a 5','Both land on the dew drop at 11 and slide to 14. Still level, still no decisions.')},
+ /* 5 */ (i)=>{turnA(4,i);
+   setHeader('Round 3: Ada rolls a 1','Ada lands in the mud at 15 and slips back to 12. Bo rolls a 5 and reaches 19.')},
+ /* 6 */ (i)=>{const t=turnA(6,i);later(t+100,()=>snails.b1.classList.add('win'),i);
+   tally('Version A','Decisions made','0','0');
+   setHeader('Round 4: Bo wins','Ada rolls a 6 but lands in the mud at 18 and slips to 15. From 19, any roll gets Bo home.')},
+ /* 7 */ ()=>{['rollbox','think','tally'].forEach(id=>$(id).classList.remove('on'));$('knew').classList.add('on');
+   setHeader('The dice already knew','Look back at the whole game. Nothing Ada or Bo did changed a single move.')},
+ /* 8 */ ()=>{$('knew').classList.remove('on');snails.b1.classList.remove('win');
+   place('a1',0);place('b1',0);showSnail('a2',0);showSnail('b2',0);
+   ['rollbox','think','tally'].forEach(id=>$(id).classList.add('on'));
+   $('who').textContent='Same rolls, new rule';$('die').innerHTML=pips(6);
+   $('log').innerHTML='Bo keeps moving one snail, exactly as in Version A.';
+   $('think').innerHTML=`<h3>One new rule</h3><div class="nochoice">Each player has two snails. Roll, then <b style="color:var(--ink)">choose which of your snails</b> moves. Either snail can win.</div>`;
+   tally('Version B','Decisions so far','0','0');
+   setHeader('Version B: roll, then choose','The exact same rolls in the same order. The only change: two snails each, and you pick which one moves.')},
+ /* 9 */ (i)=>{rollUI('Ada','var(--ada)',6,i);
+   options([{c:'var(--ada)',label:'Front snail: 0 → 6',res:'6'},{c:'var(--ada2)',label:'Back snail: 0 → 6',res:'6'}],0,
+     'both snails are on the start. Same move either way.',i);
+   $('log').innerHTML=describe('Ada',0,6);
+   const t=move('a1',6,300,i);
+   later(t+500,(j)=>{rollUI('Bo','var(--bo)',6,j);$('log').innerHTML=describe('Ada',0,6)+'<br>'+describe('Bo',0,6)},i);
+   move('b1',6,t+650,i);
+   tally('Version B','Decisions so far','1','0');
+   setHeader('Round 1: Ada has a choice, but not a hard one','A 6 for either snail. Bo rolls a 6 too and moves to space 6.')},
+ /* 10 */ (i)=>{rollUI('Ada','var(--ada)',5,i);
+   options([{c:'var(--ada)',label:'Front snail: 6 → 11, dew',res:'14'},{c:'var(--ada2)',label:'Back snail: 0 → 5',res:'5'}],0,
+     'the front snail lands on dew. Take the free 3.',i);
+   $('log').innerHTML=describe('Ada',6,5);
+   const t=move('a1',5,1000,i);
+   later(t+300,(j)=>{rollUI('Bo','var(--bo)',5,j);$('log').innerHTML=describe('Ada',6,5)+'<br>'+describe('Bo',6,5)},i);
+   move('b1',5,t+450,i);
+   tally('Version B','Decisions so far','2','0');
+   setHeader('Round 2: Ada picks the dew drop','Same as Version A so far. The front snail rides the dew to 14, and so does Bo.')},
+ /* 11 */ (i)=>{rollUI('Ada','var(--ada)',1,i);
+   options([{c:'var(--ada)',label:'Front snail: 14 → 15, mud',res:'12'},{c:'var(--ada2)',label:'Back snail: 0 → 1',res:'1'}],1,
+     'a 1 on the front snail means mud. Give it to the back snail.',i);
+   $('log').innerHTML=describe('Ada',0,1);
+   const t=move('a2',1,1000,i);
+   later(t+300,(j)=>{rollUI('Bo','var(--bo)',5,j);$('log').innerHTML=describe('Ada',0,1)+'<br>'+describe('Bo',14,5)},i);
+   move('b1',5,t+450,i);
+   tally('Version B','Decisions so far','3','0');
+   setHeader('Round 3: the roll that cost Ada the race','In Version A this 1 dropped Ada into the mud. Now Ada can give it to the back snail instead.')},
+ /* 12 */ (i)=>{rollUI('Ada','var(--ada)',6,i);
+   options([{c:'var(--ada)',label:'Front snail: 14 → 20',res:'Finish'},{c:'var(--ada2)',label:'Back snail: 1 → 7',res:'7'}],0,
+     'the front snail is 6 from the finish. This roll wins.',i);
+   $('log').innerHTML=describe('Ada',14,6);
+   const t=move('a1',6,1000,i);
+   later(t+100,()=>snails.a1.classList.add('win'),i);
+   tally('Version B','Decisions so far','4','0');
+   setHeader('Round 4: Ada wins','The same 6 that sank Ada in the mud before now lands exactly on space 20. Bo is left on 19.')},
+ /* 13 */ ()=>{$('compare').classList.add('on');
+   setHeader('Same dice, different winner','The luck did not change. One choice per roll let Ada steer around the mud.')},
+ /* 14 */ ()=>{$('compare').classList.remove('on');$('fixes').classList.add('on');
+   setHeader('How designers add a decision to a roll','Most modern games that use roll and move keep the dice and add one choice to each roll.')},
+ /* 15 */ ()=>{$('fixes').classList.remove('on');$('end').classList.add('on');setHeader('','')}
+];
+
+const dotsEl=$('dots');
+dotsEl.innerHTML=steps.map(()=>'<i></i>').join('');
+const updateDots=()=>[...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+
+function goTo(n){
+  S.classList.add('instant');reset();
+  for(let i=0;i<=n;i++)steps[i](true);
+  cur=n;void S.offsetWidth;S.classList.remove('instant');updateDots();
+}
+function next(){if(cur<steps.length-1){cur++;steps[cur](false);updateDots()}}
+function back(){if(cur>0)goTo(cur-1)}
+
+addEventListener('keydown',e=>{
+  if([' ','ArrowRight','PageDown','Enter'].includes(e.key)){e.preventDefault();next()}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();back()}
+  else if(e.key==='r'||e.key==='R')goTo(0);
+});
+S.addEventListener('click',next);
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);S.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+goTo(0);
+window.ATLAS={cur:()=>cur,total:()=>steps.length};
+</script>
+<script src="../atlas-bridge.js"></script>
+</body>
+</html>

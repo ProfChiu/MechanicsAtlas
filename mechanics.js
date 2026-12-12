@@ -945,5 +945,293 @@ window.MECHANICS = [
       { name: 'Colt Express', note: 'Players plan their bandit\'s moves in secret, then carry them out in order.' }
     ],
     brief: 'Three players secretly pick one of three actions; players who pick the same action split its reward. Show the reveal, a crowded "best" action paying little, and an empty action paying in full.'
+  },
+  /* ================= Third wave (planned 2026-12-12) =================
+     Scaffolded from the gap review: action systems, interaction modes and structure.
+     Each starts as "Coming soon" (file: null) with a `brief`. Build per ANIMATION_CONTRACT.md.
+     Roll & Move is the first one built. */
+
+  /* Chance & Risk */
+  {
+    id: 'roll-and-move', family: 'chance', title: 'Roll & Move',
+    file: 'mechanics/roll-and-move.html', w: 1280, h: 720, minutes: 5,
+    hook: 'Roll the die, move that many spaces, do what the space says. The oldest loop on the board.',
+    watchFor: 'Count the decisions each player makes per turn. With zero, the dice play the game and the players only watch.',
+    anatomy: {
+      Procedures: 'Roll a die, move your piece that many spaces along a track, then do what the space says.',
+      Rules: 'The roll sets the distance and the space sets the effect. In pure roll and move, nothing else can change either.',
+      Resources: 'Your position on the track; with more than one piece, the choice of which piece to move.',
+      Outcome: 'The first piece to reach the end wins. With no choices, the dice alone decide who that is.'
+    },
+    feel: ['Suspense', 'Helplessness', 'Shared luck'],
+    feelText: 'Every roll is exciting for a moment, but players cannot shape the result, so wins and losses feel like weather. One real choice per roll turns watching into playing.',
+    examples: [
+      { name: 'Snakes and Ladders', note: 'Pure roll and move: no choice from start to finish.' },
+      { name: 'Monopoly', note: 'Movement is roll and move; the decisions live in buying and trading.' },
+      { name: 'Backgammon', note: 'Roll and move with a choice of which pieces to move, so skill matters.' },
+      { name: 'Parcheesi / Ludo', note: 'Several pawns per player turn every roll into a small decision.' }
+    ],
+    brief: 'Two racers on a 20-space track. Roll-and-move with no choices: show the result is fixed by the dice. Same rolls again with one choice per turn (which racer to move): the winner changes. Insight: decisions per turn, 0 vs 1.'
+  },
+  {
+    id: 'betting', family: 'chance', title: 'Betting on Outcomes',
+    file: null,
+    hook: 'You do not control the race. You bet on it, and earlier bets pay more.',
+    watchFor: 'Watch the payout shrink as the result becomes clearer. Confidence costs money; courage pays.',
+    examples: [
+      { name: 'Camel Up', note: 'Bet on camels moved by shared dice; the first bet on a leg pays most.' },
+      { name: 'Ready Set Bet', note: 'Real-time betting on a horse race as it happens.' },
+      { name: 'Long Shot', note: 'Bet on and partly control a race, with roll-and-write sheets.' }
+    ],
+    brief: 'Four racers moved by shared dice; players bet on the leg winner. Bet tiles pay 5/3/2 to the first, second and third bettor. Show an early risky bet paying more than a late safe one. Timing vs certainty.'
+  },
+  {
+    id: 'chit-pull', family: 'chance', title: 'Chit-Pull Activation',
+    file: null,
+    hook: 'Draw a token from the cup to see who acts next. Nobody knows the order in advance.',
+    watchFor: 'Watch plans break when a side is drawn twice before the other moves once. Players must plan for any order.',
+    examples: [
+      { name: 'Bolt Action', note: 'Order dice drawn from a bag decide which unit activates.' },
+      { name: 'A Victory Lost', note: 'Formation chits drawn from a cup decide which headquarters moves next.' }
+    ],
+    brief: 'Two sides with three units each; a cup holds one chit per unit. Draw chits one at a time to activate. Show a lucky double activation and a plan that needed a fixed order failing. Pairs with Turn Order and Bag Building.'
+  },
+
+  /* Card Systems */
+  {
+    id: 'deck-construction', family: 'cards', title: 'Deck Construction',
+    file: null,
+    hook: 'Build your deck before the game from a collection, then play what you built.',
+    watchFor: 'Compare a lean deck with a big one: fewer cards means your best card shows up more often.',
+    examples: [
+      { name: 'Magic: The Gathering', note: 'Build a 60-card deck from a collection before play.' },
+      { name: 'KeyForge', note: 'Each deck is unique and fixed; there is no construction at all.' },
+      { name: 'Hearthstone', note: 'Digital construction with a 30-card limit and two copies per card.' }
+    ],
+    brief: 'Two players build 20-card decks from the same pool, one for speed and one for power. Show how often each draws its key card by turn 3. Contrast with Deck-Building, where the deck improves during play.'
+  },
+
+  /* Board & Space */
+  {
+    id: 'mancala', family: 'space', title: 'Mancala & Sowing',
+    file: null,
+    hook: 'Scoop up every seed in a pit and drop one in each pit that follows.',
+    watchFor: 'Watch where the last seed lands. Planning the count is the whole skill.',
+    examples: [
+      { name: 'Oware / Kalah', note: 'The traditional sowing games played across Africa and Asia.' },
+      { name: 'Trajan', note: 'A mancala on each player board chooses the action you take.' },
+      { name: 'Five Tribes', note: 'Pick up meeples and sow them across tiles; the last tile acts.' }
+    ],
+    brief: 'A row of 6 pits with seeds. Sow from one pit and count to where the last seed lands; landing in an empty pit captures. Show a careless sow and a counted one. Movement that changes the board for everyone.'
+  },
+  {
+    id: 'polyomino', family: 'space', title: 'Polyomino Packing',
+    file: null,
+    hook: 'Fit odd-shaped pieces into your grid. Every empty gap costs you.',
+    watchFor: 'Watch a small awkward gap appear. Gaps are created early and paid for at the end.',
+    examples: [
+      { name: 'Patchwork', note: 'Buy quilt patches and fill a 9×9 board; empty squares cost points.' },
+      { name: 'Cartographers', note: 'Draw shapes on a map sheet to meet changing goals.' },
+      { name: 'Blokus', note: 'Place pieces corner to corner and block opponents.' }
+    ],
+    brief: 'A 6×6 grid and a row of shapes. Place shapes in two different orders: one leaves three dead single squares, one leaves none. Score empty squares at −1. Extends Pattern Building with wasted space.'
+  },
+  {
+    id: 'area-movement', family: 'space', title: 'Area Movement',
+    file: null,
+    hook: 'Move between named regions instead of squares or hexes. The borders are the map.',
+    watchFor: 'Compare the same trip on a grid and on areas. Areas make some places close and others far, by design.',
+    examples: [
+      { name: 'Risk', note: 'Territories connected by borders and sea links.' },
+      { name: 'Pandemic', note: 'Cities on a point-to-point network.' },
+      { name: 'Root', note: 'Clearings joined by paths; rivers and forests shape movement.' }
+    ],
+    brief: 'The same map shown three ways: squares, hexes and regions. A unit makes the same trip on each. Show a chokepoint region that every route must cross. Completes Grid Movement with the third map type.'
+  },
+  {
+    id: 'enclosure', family: 'space', title: 'Enclosure',
+    file: null,
+    hook: 'Surround a space to claim it. What you enclose matters more than where you stand.',
+    watchFor: 'Watch one wall piece close a loop and claim many squares at once.',
+    examples: [
+      { name: 'Go', note: 'Surround territory and capture stones that lose their liberties.' },
+      { name: 'Dots and Boxes', note: 'Close the fourth side of a box to claim it and go again.' },
+      { name: 'Carcassonne', note: 'Completed cities and fields score by what they enclose.' }
+    ],
+    brief: 'Two players add fence pieces on a 5×5 grid. Show a closed loop claiming 6 squares, and a forced move that hands the opponent a box. Contrast with Area Control (majority) and Route Building (connecting).'
+  },
+
+  /* Economy & Actions */
+  {
+    id: 'role-selection', family: 'economy', title: 'Role Selection',
+    file: null,
+    hook: 'Pick a role and everyone takes its action, but only you get the bonus.',
+    watchFor: 'Watch which roles nobody picks. Coins pile up on them until they become the best choice.',
+    examples: [
+      { name: 'Puerto Rico', note: 'Each role is taken by everyone; the picker gets a privilege.' },
+      { name: 'Citadels', note: 'Secretly drafted roles act in a fixed order each round.' },
+      { name: 'Race for the Galaxy', note: 'Chosen phases happen for everyone; the chooser gets a bonus.' }
+    ],
+    brief: 'Five roles, three players. Each pick lets every player act, but the picker gets a bonus. Show a pick that helps only the picker, then coins piling on an unpicked role until it becomes the best choice.'
+  },
+  {
+    id: 'programmed-actions', family: 'economy', title: 'Programmed Actions',
+    file: null,
+    hook: 'Plan a sequence of moves in secret, lock it in, then watch it run.',
+    watchFor: 'Watch a plan that works alone fail once other players are on the board.',
+    examples: [
+      { name: 'RoboRally', note: 'Program five movement cards; robots push each other off course.' },
+      { name: 'Colt Express', note: 'Plan bandit actions in turn, then resolve them in order.' },
+      { name: 'Mechs vs. Minions', note: 'A co-op where damage scrambles your command line.' }
+    ],
+    brief: 'Three robots each lock in 3 movement cards, then all resolve card by card. A push in step 1 ruins one robot\'s later moves. Compare the plan alone vs with rivals. Planning under uncertainty created by other players.'
+  },
+  {
+    id: 'rondel', family: 'economy', title: 'Rondel',
+    file: null,
+    hook: 'Your piece sits on a wheel of actions. Moving far costs extra.',
+    watchFor: 'Watch where each player stands after their action. The wheel remembers, so this turn limits the next.',
+    examples: [
+      { name: 'Antike', note: 'One of the first rondel games: move 1–3 spaces free, pay for more.' },
+      { name: 'Imperial', note: 'Each nation has its own position on a shared rondel.' },
+      { name: 'Trajan', note: 'A mancala-style rondel combines the two ideas.' }
+    ],
+    brief: 'A wheel of 8 actions. Moving 1–3 spaces is free, each extra space costs 1 coin. Show a greedy route paying to jump vs a planned route that arrives on time. The wheel turns action choice into routing.'
+  },
+  {
+    id: 'shares', family: 'economy', title: 'Shares & Stock Holding',
+    file: null,
+    hook: 'Buy into companies that other players also own. Helping yourself can help a rival.',
+    watchFor: 'Watch two players with shares in the same company work together, then split when the payout comes.',
+    examples: [
+      { name: 'Acquire', note: 'Buy stock in hotel chains and get paid when they merge.' },
+      { name: '18xx series', note: 'Players run railway companies they hold shares in.' },
+      { name: 'Chicago Express', note: 'A short auction and shares game about railways.' }
+    ],
+    brief: 'Two companies, three players with different share counts. A decision grows one company. Show who gains and by how much, and a player selling out before a crash. Pairs with Supply & Demand and Negotiation.'
+  },
+  {
+    id: 'upkeep', family: 'economy', title: 'Upkeep & Decay',
+    file: null,
+    hook: 'Every round, you pay to keep what you have. Growth has a running cost.',
+    watchFor: 'Watch income and upkeep cross. Past that line, every new building makes you poorer.',
+    examples: [
+      { name: 'Agricola', note: 'Feed your family at each harvest or take begging cards.' },
+      { name: 'Through the Ages', note: 'Population eats food and corruption drains resources.' },
+      { name: 'Stone Age', note: 'Feed every worker each round or lose points.' }
+    ],
+    brief: 'A village gains +3 food a round and each worker eats 1. Hire workers one by one and plot income vs upkeep. Show the point where one more worker means starving. The negative side of Engine Building.'
+  },
+  {
+    id: 'conveyor-market', family: 'economy', title: 'Conveyor Market',
+    file: null,
+    hook: 'Unbought cards slide down the row and get cheaper. Wait too long and someone else takes them.',
+    watchFor: 'Watch the price of the card you want fall, and watch the other players watching it too.',
+    examples: [
+      { name: 'Through the Ages', note: 'The card row costs less the further a card has moved.' },
+      { name: 'Century: Spice Road', note: 'Taking a card further down the row means leaving a spice on each card you skip.' },
+      { name: 'Small World', note: 'Unpicked races collect coins as they move down the row.' }
+    ],
+    brief: 'A row of 5 cards priced 5/4/3/2/1. Each turn the cheapest is bought or discarded and the rest slide down. Show a player waiting for a card and losing it at price 2. Public drafting with prices.'
+  },
+
+  /* Player Interaction */
+  {
+    id: 'limited-communication', family: 'people', title: 'Limited Communication',
+    file: null,
+    hook: 'A team that may only talk in tight, fixed ways. Every clue has to count.',
+    watchFor: 'Watch a teammate act on a clue that meant more than it said. Limits on talking make players read each other.',
+    examples: [
+      { name: 'Hanabi', note: 'You see everyone\'s cards but yours; clues name only a colour or a number.' },
+      { name: 'The Crew', note: 'A trick-taking co-op with one restricted signal per player.' },
+      { name: 'The Mind', note: 'Play cards in order with no talking at all.' }
+    ],
+    brief: 'Three co-op players hold hands facing away from themselves. One clue per turn names a colour or number. Show a precise clue enabling a safe play and a vague clue causing a mistake. Restricted talk fixes the quarterback problem.'
+  },
+  {
+    id: 'semi-coop', family: 'people', title: 'Semi-Cooperative Play',
+    file: null,
+    hook: 'Everyone loses if the threat wins. Otherwise, only one of you wins.',
+    watchFor: 'Watch players hold back help until the threat is close. Each one hopes someone else will pay.',
+    examples: [
+      { name: 'Archipelago', note: 'Players compete, but a rebellion can make everyone lose.' },
+      { name: 'Dead of Winter', note: 'A shared colony goal plus a secret personal goal.' },
+      { name: 'CO2: Second Chance', note: 'Stop pollution together while racing for points.' }
+    ],
+    brief: 'Three players and a shared flood track. Each turn a player can spend to lower the flood or bank points. Show everyone waiting, the flood nearly winning, and the leader finally paying. Between Cooperative Play and Take-That.'
+  },
+  {
+    id: 'clue-giving', family: 'people', title: 'Clue Giving & Association',
+    file: null,
+    hook: 'Give a clue that some players will get, but not all of them.',
+    watchFor: 'Watch the scoring punish a clue that is too clear and one that is too vague. The target is the middle.',
+    examples: [
+      { name: 'Dixit', note: 'The storyteller scores only if some, but not all, guess the card.' },
+      { name: 'Codenames', note: 'One-word clues link several words on the grid.' },
+      { name: 'Wavelength', note: 'A clue places a hidden target on a scale.' }
+    ],
+    brief: 'One clue giver and three guessers. Show three clues for the same picture: too obvious (all guess, 0 points), too vague (none guess, 0), just right (some guess, 3). Scoring that rewards the middle.'
+  },
+
+  /* Game Structure */
+  {
+    id: 'time-track', family: 'structure', title: 'Time Track',
+    file: null,
+    hook: 'Every action costs time. Whoever is furthest behind takes the next turn.',
+    watchFor: 'Watch one player take two cheap turns in a row while another waits after a big action.',
+    examples: [
+      { name: 'Patchwork', note: 'Patches cost buttons and time; the player behind goes next.' },
+      { name: 'Tokaido', note: 'Travellers stop anywhere ahead; the last one on the road moves.' },
+      { name: 'Thebes', note: 'Digging and travel cost weeks on a shared calendar.' }
+    ],
+    brief: 'Three players on a 20-space time track. Actions cost 1 to 5 time. Show the last player taking turn after turn, and a big action that buys a strong card but costs several turns. Another answer to Turn Order.'
+  },
+  {
+    id: 'intransitive', family: 'structure', title: 'Intransitive Balance',
+    file: null,
+    hook: 'A beats B, B beats C, C beats A. No choice is best on its own.',
+    watchFor: 'Watch the best pick change as soon as players guess what the others will choose.',
+    examples: [
+      { name: 'Rock Paper Scissors', note: 'The simplest intransitive loop.' },
+      { name: 'Pokémon', note: 'Type advantages form overlapping loops.' },
+      { name: 'Stratego', note: 'The spy beats the marshal, who beats almost everything else.' }
+    ],
+    brief: 'Three units: Knight beats Archer, Archer beats Rider, Rider beats Knight. Show a payoff matrix, then a player who always picks Knight being countered. Balance by loops, not by numbers. Pairs with Variable Player Powers.'
+  },
+  {
+    id: 'solo-automa', family: 'structure', title: 'Solo Play & Automa',
+    file: null,
+    hook: 'A small deck of cards plays a rival so one person can play a multiplayer game.',
+    watchFor: 'Watch the automa take a spot you wanted. It does not plan; it only gets in the way at the right moments.',
+    examples: [
+      { name: 'Scythe', note: 'The Automa deck plays a rival faction with simple rules.' },
+      { name: 'Wingspan', note: 'Automa cards take goals and score points against you.' },
+      { name: 'Viticulture', note: 'Automa workers block spaces on the board.' }
+    ],
+    brief: 'One player and an automa deck on a worker placement board. Each round flip a card that blocks a space and adds points. Show the player planning around the blocks. Pairs with Event Decks and Worker Placement.'
+  },
+  {
+    id: 'campaign-legacy', family: 'structure', title: 'Campaign & Legacy',
+    file: null,
+    hook: 'What happens in this game changes the next one, sometimes for good.',
+    watchFor: 'Watch a sticker go on the board. A permanent change raises the stakes of every decision.',
+    examples: [
+      { name: 'Pandemic Legacy', note: 'Cities fall, rules change and the board is permanently marked.' },
+      { name: 'Gloomhaven', note: 'Characters level up and the story branches across sessions.' },
+      { name: 'Risk Legacy', note: 'Winners write their names and change the map for next time.' }
+    ],
+    brief: 'Three games of the same short scenario. After each, one change is kept: a new rule, a scar on the map, a new ability. Show how game 3 plays differently from game 1. Pairs with Game End Triggers.'
+  },
+  {
+    id: 'real-time', family: 'structure', title: 'Real-Time Play',
+    file: null,
+    hook: 'No turns. A sand timer runs and everyone acts at once.',
+    watchFor: 'Watch mistakes happen under time pressure that would never happen with turns.',
+    examples: [
+      { name: 'Magic Maze', note: 'A silent co-op on a timer; each player controls one direction.' },
+      { name: 'Captain Sonar', note: 'Two submarine crews act in real time, each hunting the other.' },
+      { name: 'Galaxy Trucker', note: 'Everyone grabs tiles at once to build a ship before time runs out.' }
+    ],
+    brief: 'Two players build from a shared pile while a timer bar drains. Show both acting at once, a rushed wrong pick, and the same choice made calmly with turns. Pairs with Cooperative Play and Simultaneous Action Selection.'
   }
 ];
